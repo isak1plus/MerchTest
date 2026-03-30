@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malmslätt Helikoptertaxi — Besättningsutrustning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --navy:#0B1F3A;
+      --navy2:#162d52;
+      --gold:#C9973A;
+      --gold2:#E8B84B;
+      --muted:#5a6a80;
+      --border:#D0C4A8;
+      --bg:#F0EBE0;
+    }
+    body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;}
+
+    /* HEADER */
+    header{background:var(--navy);padding:1.4rem 2rem;border-bottom:3px solid var(--gold);text-align:center;}
+    .brand-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.8rem;color:#fff;letter-spacing:0.06em;text-transform:uppercase;line-height:1.1;}
+    .brand-sub{font-size:0.72rem;color:var(--gold2);letter-spacing:0.18em;text-transform:uppercase;font-weight:500;margin-top:5px;}
+
+    /* HERO */
+    .hero{background:var(--navy2);padding:2.5rem 2rem 2rem;text-align:center;border-bottom:3px solid var(--gold);}
+    .hero h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2.6rem;color:#fff;text-transform:uppercase;letter-spacing:0.06em;line-height:1;}
+    .hero p{color:#a8bccc;margin-top:0.5rem;font-size:0.95rem;}
+
+    /* GRID */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;padding:2rem;max-width:1200px;margin:0 auto;}
+
+    /* CARD */
+    .card{background:#fff;border:1.5px solid var(--border);border-radius:4px;overflow:hidden;transition:transform 0.15s,box-shadow 0.15s;}
+    .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(11,31,58,0.10);}
+    .card-img{width:100%;height:175px;display:flex;align-items:center;justify-content:center;position:relative;}
+    .item-badge{position:absolute;top:10px;left:10px;background:var(--gold);color:var(--navy);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.68rem;padding:3px 8px;border-radius:1px;letter-spacing:0.08em;text-transform:uppercase;}
+    .out-badge{background:#c0392b;color:#fff;}
+    .card-body{padding:1rem 1.1rem;}
+    .card-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.2rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--navy);}
+    .card-desc{font-size:0.83rem;color:var(--muted);margin:4px 0 10px;}
+    .price-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .price{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.35rem;color:var(--gold);}
+    .stock-info{font-size:0.76rem;color:var(--muted);}
+    .sizes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+    .size-btn{border:1.5px solid var(--border);background:#fff;color:var(--navy);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;padding:4px 9px;border-radius:2px;cursor:pointer;transition:all 0.12s;letter-spacing:0.04em;}
+    .size-btn:hover{border-color:var(--gold);background:var(--gold);color:var(--navy);}
+    .size-btn.selected{background:var(--navy);border-color:var(--navy);color:var(--gold2);}
+    .size-btn:disabled{opacity:0.32;cursor:not-allowed;pointer-events:none;}
+    .order-btn{width:100%;background:var(--navy);color:var(--gold2);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;letter-spacing:0.08em;text-transform:uppercase;border:none;padding:10px;border-radius:2px;cursor:pointer;transition:background 0.15s;}
+    .order-btn:hover{background:var(--gold);color:var(--navy);}
+    .order-btn:disabled{background:#ccc;color:#999;cursor:not-allowed;}
+
+    /* MODAL OVERLAY */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,31,58,0.72);z-index:100;align-items:center;justify-content:center;padding:1rem;}
+    .modal-overlay.active{display:flex;}
+    .modal{background:#fff;border-radius:4px;padding:1.8rem;width:min(460px,100%);border-top:4px solid var(--gold);max-height:90vh;overflow-y:auto;}
+    .modal h2{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.45rem;text-transform:uppercase;color:var(--navy);margin-bottom:0.3rem;}
+    .modal p.sub{font-size:0.87rem;color:var(--muted);margin-bottom:1rem;}
+    .modal label{display:block;font-size:0.8rem;font-weight:500;color:var(--navy);margin-bottom:3px;margin-top:10px;}
+    .modal input{width:100%;border:1.5px solid var(--border);border-radius:2px;padding:8px 11px;font-family:'Barlow',sans-serif;font-size:0.9rem;color:var(--navy);outline:none;background:#fff;}
+    .modal input:focus{border-color:var(--navy);}
+    .product-display{background:#F0EBE0;border-radius:2px;padding:8px 11px;font-size:0.88rem;color:var(--navy);margin-top:3px;border:1.5px solid var(--border);}
+    .modal-actions{display:flex;gap:10px;margin-top:1.2rem;}
+    .btn-cancel{flex:1;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:9px;border-radius:2px;cursor:pointer;font-size:0.92rem;}
+    .btn-cancel:hover{background:#f5f0e8;}
+    .btn-submit{flex:2;background:var(--navy);color:var(--gold2);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:9px;border-radius:2px;cursor:pointer;border:none;font-size:0.92rem;}
+    .btn-submit:hover{background:var(--gold);color:var(--navy);}
+
+    /* SUCCESS */
+    .success-box{text-align:center;padding:1.5rem 0;}
+    .check-circle{width:56px;height:56px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+    .success-box h3{font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;font-size:1.3rem;color:var(--navy);}
+    .success-box p{font-size:0.86rem;color:var(--muted);margin-top:0.4rem;line-height:1.5;}
+    .close-btn{margin-top:1.2rem;background:var(--navy);color:var(--gold2);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:9px 24px;border-radius:2px;cursor:pointer;border:none;font-size:0.92rem;}
+    .close-btn:hover{background:var(--gold);color:var(--navy);}
+
+    /* FOOTER */
+    footer{text-align:center;padding:1.5rem;font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);margin-top:1rem;}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-name">Malmslätt Helikoptertaxi</div>
+  <div class="brand-sub">Officiell Merch</div>
+</header>
+
+<div class="hero">
+  <h1>Besättningsutrustning</h1>
+  <p>Bläddra bland sortimentet — välj storlek och lägg din beställning nedan.</p>
+</div>
+
+<div class="grid" id="product-grid"></div>
+
+<footer>Malmslätt Helikoptertaxi &copy; 2025 — Endast för personal</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div id="form-wrap">
+      <h2>Lägg beställning</h2>
+      <p class="sub">Fyll i ditt namn — resten skickas automatiskt förifyllt till formuläret.</p>
+      <label>Ditt namn *</label>
+      <input type="text" id="inp-name" placeholder="ex. Tom Eriksson">
+      <label>E-post (valfritt)</label>
+      <input type="email" id="inp-email" placeholder="för bekräftelse">
+      <label>Produkt</label>
+      <div class="product-display" id="product-display">—</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Avbryt</button>
+        <button class="btn-submit" onclick="submitOrder()">Skicka beställning</button>
+      </div>
+    </div>
+    <div class="success-box" id="success-wrap" style="display:none;">
+      <div class="check-circle">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M5 14l7 7L23 7" stroke="#0B1F3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Beställning skickad!</h3>
+      <p id="success-text"></p>
+      <button class="close-btn" onclick="closeModal()">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSdxTsbr94NGjBjZhcVffoJTMsazRMINe2vg8dsyoqMzIwyGng/viewform";
+  const F_NAME    = "entry.1969691831";
+  const F_EMAIL   = "entry.482387323";
+  const F_PRODUCT = "entry.770396786";
+
+  const products = [
+    {id:1, name:"Crew T-shirt",   desc:"100% bomull, klassisk passform",       price:299, sizes:["S","M","L","XL","XXL"], stock:{S:5,M:8,L:6,XL:4,XXL:2},      cat:"T-shirt",  col:"#1a3a5c"},
+    {id:2, name:"Team Hoodie",    desc:"Tung fleece, broderad logotyp",         price:599, sizes:["S","M","L","XL","XXL"], stock:{S:3,M:5,L:4,XL:3,XXL:1},      cat:"Huvtröja", col:"#0B1F3A"},
+    {id:3, name:"Pilot Keps",     desc:"Strukturerad snapback, guld broderi",   price:249, sizes:["One Size"],             stock:{"One Size":12},               cat:"Keps",     col:"#2a1f0a"},
+    {id:4, name:"Flight Hoodie",  desc:"Dragkedja, lätt material, sidofickor",  price:649, sizes:["S","M","L","XL"],       stock:{S:2,M:4,L:3,XL:1},            cat:"Huvtröja", col:"#162d52"},
+    {id:5, name:"Logo Keps",      desc:"Broderad logotyp, justerbar rem",       price:219, sizes:["One Size"],             stock:{"One Size":7},                cat:"Keps",     col:"#1a3a5c"},
+    {id:6, name:"Heli Tee",       desc:"Fuktavledande prestationströja",        price:329, sizes:["S","M","L","XL","XXL"], stock:{S:0,M:3,L:5,XL:2,XXL:0},      cat:"T-shirt",  col:"#0f2840"},
+  ];
+
+  const selSizes = {};
+  let pendProd = null, pendSize = null;
+
+  function totalStock(p){ return Object.values(p.stock).reduce((a,b)=>a+b,0); }
+
+  function heliSvg(cat){
+    if(cat==="T-shirt")  return `<path d="M14 30 L20 20 L28 26 L32 22 L36 26 L44 20 L50 30 L44 35 L44 56 L20 56 L20 35 Z" fill="#fff" opacity="0.15"/>`;
+    if(cat==="Huvtröja") return `<path d="M12 32 L20 20 L28 26 L32 22 L36 26 L44 20 L52 32 L44 38 L44 58 L20 58 L20 38 Z" fill="#fff" opacity="0.15"/>`;
+    return `<ellipse cx="32" cy="30" rx="22" ry="10" fill="#fff" opacity="0.15"/><rect x="10" y="30" width="44" height="10" rx="2" fill="#fff" opacity="0.12"/>`;
+  }
+
+  function renderProducts(){
+    document.getElementById('product-grid').innerHTML = products.map(p => {
+      const tot = totalStock(p), sel = selSizes[p.id] || null;
+      return `<div class="card">
+        <div class="card-img" style="background:${p.col};">
+          <span class="item-badge${tot===0?' out-badge':''}">${tot===0?'Slutsåld':p.cat}</span>
+          <svg width="64" height="64" viewBox="0 0 64 64">${heliSvg(p.cat)}</svg>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${p.name}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="price-row">
+            <span class="price">${p.price} kr</span>
+            <span class="stock-info">${tot===0?'Slut i lager':tot+' i lager'}</span>
+          </div>
+          <div class="sizes">${p.sizes.map(s=>`<button class="size-btn${sel===s?' selected':''}"${p.stock[s]===0?' disabled':''} onclick="selSize(${p.id},'${s}')">${s}</button>`).join('')}</div>
+          <button class="order-btn"${tot===0?' disabled':''} onclick="openModal(${p.id})">${tot===0?'Slutsåld':'Beställ nu'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function selSize(pid, sz){ selSizes[pid] = sz; renderProducts(); }
+
+  function openModal(pid){
+    const p = products.find(x => x.id === pid);
+    const sz = selSizes[pid];
+    if(!sz && p.sizes.length > 1){ alert('Välj en storlek först!'); return; }
+    pendProd = p;
+    pendSize = sz || p.sizes[0];
+    document.getElementById('product-display').textContent = `${p.name} — Storlek: ${pendSize} — ${p.price} kr`;
+    document.getElementById('inp-name').value  = '';
+    document.getElementById('inp-email').value = '';
+    document.getElementById('form-wrap').style.display   = '';
+    document.getElementById('success-wrap').style.display = 'none';
+    document.getElementById('modal').classList.add('active');
+  }
+
+  function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+
+  function submitOrder(){
+    const name = document.getElementById('inp-name').value.trim();
+    if(!name){ alert('Fyll i ditt namn!'); return; }
+    const email   = document.getElementById('inp-email').value.trim();
+    const product = `${pendProd.name} (${pendSize}) - ${pendProd.price} kr`;
+
+    const url = `${FORM_BASE}?usp=pp_url`
+      + `&${F_NAME}=${encodeURIComponent(name)}`
+      + `&${F_EMAIL}=${encodeURIComponent(email)}`
+      + `&${F_PRODUCT}=${encodeURIComponent(product)}`;
+
+    document.getElementById('form-wrap').style.display    = 'none';
+    document.getElementById('success-wrap').style.display = 'block';
+    document.getElementById('success-text').textContent   =
+      `Tack ${name}! Google-formuläret öppnas nu med dina uppgifter förifyllda — tryck bara Skicka!`;
+
+    setTimeout(() => { window.open(url, '_blank'); }, 600);
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e){
+    if(e.target === this) closeModal();
+  });
+
+  renderProducts();
+</script>
+</body>
+</html>
